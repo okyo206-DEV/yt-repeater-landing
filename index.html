@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YT Repeater Pro — YouTube区間ループ再生</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d12;
+      --surface: #16161d;
+      --surface2: #1c1c26;
+      --text: #e8e8ed;
+      --text-muted: #8b8b9a;
+      --accent: #e8b339;
+      --accent-hover: #f5c84d;
+      --border: rgba(255,255,255,0.06);
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle gradient mesh background */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(232,179,57,0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 60%, rgba(100,80,200,0.04), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 28px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 80px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.85) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero .tagline {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 36px;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 16px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 24px rgba(232,179,57,0.25);
+    }
+    .cta:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Features */
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .section-head {
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 48px;
+    }
+    .features {
+      padding: 72px 0 80px;
+    }
+    .features .section-head { text-align: center; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(232,179,57,0.2);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .feature-card .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(232,179,57,0.12);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 18px;
+    }
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* How it works */
+    .how {
+      padding: 72px 0 80px;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin-top: 40px;
+    }
+    @media (max-width: 640px) {
+      .steps { grid-template-columns: 1fr; }
+    }
+    .step {
+      text-align: center;
+    }
+    .step-num {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .step h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .step p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* CTA block */
+    .cta-block {
+      padding: 72px 0 80px;
+      text-align: center;
+    }
+    .cta-block .section-head { margin-bottom: 24px; }
+    .cta-block .tagline { color: var(--text-muted); margin-bottom: 28px; }
+
+    /* Footer */
+    footer {
+      padding: 32px 0 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    footer .logo { font-size: 1rem; }
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <header class="wrap">
+    <div class="logo">YT Repeater <span>Pro</span></div>
+    <nav>
+      <a href="#features">機能</a>
+      <a href="#how">使い方</a>
+      <a href="#install">Chromeに追加</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>好きな区間だけ、何度でも。<br>YouTubeをループ再生。</h1>
+      <p class="tagline">無制限のピン・ドラッグで区間調整・ピン記憶・秒スキップ。練習やリスニングに最適なChrome拡張機能です。</p>
+      <a href="#install" class="cta">Chrome に追加</a>
+    </section>
+
+    <section id="features" class="features wrap">
+      <p class="section-title">Features</p>
+      <h2 class="section-head">必要な機能だけ、シンプルに。</h2>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="icon">🔁</div>
+          <h3>区間ループ再生</h3>
+          <p>開始・終了をピンで指定した区間だけを繰り返し再生。一度設定すれば自動でループします。</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">📌</div>
+          <h3>無制限ピン</h3>
+          <p>ピンの数に制限はありません。細かく区切りたい部分も自由に設定できます。</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">↔️</div>
+          <h3>ドラッグで移動</h3>
+          <p>プログレスバー上のピンをドラッグして、区間を直感的に調整。秒数もリアルタイム表示。</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">💾</div>
+          <h3>ピン記憶</h3>
+          <p>動画ごとにピン設定を保存。同じ動画を開いたとき、前回の区間がそのまま復元されます。</p>
+        </article>
+        <article class="feature-card">
+          <div class="icon">⏩</div>
+          <h3>秒数スキップ</h3>
+          <p>1秒・3秒・5秒単位で前後にスキップ。右クリックメニューからすぐに使えます。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" class="how wrap">
+      <p class="section-title">How it works</p>
+      <h2 class="section-head">かんたん 3ステップ</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>拡張機能を追加</h3>
+          <p>Chrome ウェブストアから「YT Repeater Pro」をインストールします。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>YouTubeで再生</h3>
+          <p>ループしたい動画を開き、プログレスバー上にピンを打ちます。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>区間をループ</h3>
+          <p>ループをONにすると、指定区間だけが繰り返し再生されます。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="cta-block wrap">
+      <h2 class="section-head">今すぐ使ってみる</h2>
+      <p class="tagline">無料。YouTube のページでそのまま動きます。</p>
+      <a href="#" class="cta" id="store-link">Chrome に追加</a>
+      <p style="margin-top:16px;font-size:0.85rem;color:var(--text-muted)">※公開後、ここに Chrome ウェブストアのリンクを設定してください</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div class="logo">YT Repeater <span>Pro</span></div>
+    <nav>
+      <a href="#">プライバシーポリシー</a>
+    </nav>
+  </footer>
+
+  <script>
+    // ストア公開後に、ここに実際のURLを入れてください
+    // document.getElementById('store-link').href = 'https://chrome.google.com/webstore/detail/xxxxx';
+  </script>
+</body>
+</html>
